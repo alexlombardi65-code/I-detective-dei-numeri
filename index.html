@@ -726,7 +726,8 @@
             />
           </div>
 
-          <div class="flex items-center gap-2">
+          <!-- Gruppo Regola (mascherabile quando si attiva NASCONDI REGOLA) -->
+          <div id="seq-rule-control-group" class="flex items-center gap-2">
             <label for="seq-step" class="font-bold text-slate-800 text-sm sm:text-base">Regola:</label>
             <select
               id="seq-step"
@@ -742,9 +743,13 @@
               <option value="50">50</option>
               <option value="100">100</option>
             </select>
+            <span id="seq-step-masked" class="hidden px-3.5 py-2 text-base font-black text-purple-800 bg-purple-100 border-2 border-purple-300 rounded-xl select-none" title="Regola nascosta">
+              ?
+            </span>
           </div>
 
-          <div class="flex items-center gap-2">
+          <!-- Gruppo Direzione (mascherabile quando si attiva NASCONDI REGOLA) -->
+          <div id="seq-dir-control-group" class="flex items-center gap-2">
             <label for="seq-dir" class="font-bold text-slate-800 text-sm sm:text-base">Direzione:</label>
             <select
               id="seq-dir"
@@ -753,6 +758,9 @@
               <option value="asc" selected>Crescente (+)</option>
               <option value="desc">Decrescente (-)</option>
             </select>
+            <span id="seq-dir-masked" class="hidden px-3.5 py-2 text-base font-black text-purple-800 bg-purple-100 border-2 border-purple-300 rounded-xl select-none" title="Direzione nascosta">
+              ?
+            </span>
           </div>
 
           <div class="flex items-center gap-2">
@@ -785,7 +793,7 @@
             aria-pressed="false"
             class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-[0.98] text-white font-extrabold text-sm tracking-wide uppercase shadow-sm transition cursor-pointer flex items-center gap-1.5"
           >
-            <span>🙈</span>
+            <span id="seq-toggle-rule-icon">🙈</span>
             <span id="seq-toggle-rule-label">NASCONDI REGOLA</span>
           </button>
         </div>
@@ -830,7 +838,7 @@
           </div>
         </div>
 
-        <div id="seq-banner" class="rounded-xl bg-[#eef8fe] border-l-4 border-[#0ea5e9] px-5 py-4 text-slate-800 font-medium text-sm sm:text-base">
+        <div id="seq-banner" class="rounded-xl bg-[#eef8fe] border-l-4 border-[#0ea5e9] px-5 py-4 text-slate-800 font-medium text-sm sm:text-base transition-all">
           La regola è +2: ogni numero aumenta di 2.
         </div>
       </section>
@@ -911,13 +919,13 @@
           <!-- Barra di avanzamento 12 step -->
           <div id="sfide-steps-bar" class="grid grid-cols-12 gap-1.5"></div>
 
-          <!-- Card del quesito corrente (senza riga INDIZIO #X DI 12, domanda più grande e chiara) -->
+          <!-- Card del quesito corrente -->
           <div id="sfide-question-card" class="rounded-2xl border-2 border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-5">
             <h3 id="sfide-q-prompt" class="text-xl sm:text-2xl md:text-[26px] font-extrabold text-[#102a43] leading-snug">
               Domanda...
             </h3>
 
-            <!-- Contenuto visivo opzionale (bilancia, reticolo, carte, ecc.) -->
+            <!-- Contenuto visivo opzionale -->
             <div id="sfide-q-visual" class="hidden"></div>
 
             <!-- Area interattiva della risposta -->
@@ -997,7 +1005,7 @@
   ========================================================================== -->
   <script>
     /* =========================================================================
-       0. UTILITY GENERALI & MASCOTTE LUMI
+0. UTILITY GENERALI & MASCOTTE LUMI
     ========================================================================= */
     function randInt(min, max) {
       return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -1043,7 +1051,6 @@
           <div class="lumi-wrapper relative w-20 h-24 sm:w-24 sm:h-28 shrink-0">
             <svg viewBox="0 0 164 190" class="w-full h-full overflow-visible" aria-label="Mascotte Lumi">
               <defs>
-                <!-- Sfumature peluche 3/4 view identiche al riferimento con ID univoci per ogni istanza -->
                 <radialGradient id="lumiSkinGrad-${uid}" cx="44%" cy="34%" r="66%">
                   <stop offset="0%" stop-color="#6dd0da" />
                   <stop offset="56%" stop-color="#4db4c0" />
@@ -1077,29 +1084,23 @@
               </defs>
 
               <g class="lumi-body-idle">
-                <!-- Ombra morbida a terra -->
                 <ellipse cx="84" cy="180" rx="50" ry="7.5" fill="#cbd5e1" opacity="0.65" />
 
-                <!-- Antenne a molla turchesi con sfere giallo-arancio caldo -->
                 <g>
-                  <!-- Antenna sinistra -->
                   <path d="M 61 42 C 53 37, 64 32, 56 28 C 48 24, 59 19, 50 15" fill="none" stroke="#4db4c0" stroke-width="5.5" stroke-linecap="round" />
                   <circle cx="47" cy="13" r="13.5" fill="url(#lumiBulbGlow-${uid})" class="lumi-bulb" />
                   <circle cx="47" cy="13" r="7.5" fill="url(#lumiBulbGrad-${uid})" stroke="#d97706" stroke-width="1" class="lumi-bulb" />
 
-                  <!-- Antenna destra -->
                   <path d="M 101 43 C 109 38, 99 33, 107 29 C 115 25, 104 20, 113 16" fill="none" stroke="#4db4c0" stroke-width="5.5" stroke-linecap="round" />
                   <circle cx="116" cy="14" r="13" fill="url(#lumiBulbGlow-${uid})" class="lumi-bulb" />
                   <circle cx="116" cy="14" r="7.2" fill="url(#lumiBulbGrad-${uid})" stroke="#d97706" stroke-width="1" class="lumi-bulb" />
                 </g>
 
-                <!-- Braccio sinistro (in primo piano 3/4) + manina lilla-lavanda a 4 dita -->
                 <g>
                   <path d="M 46 104 C 28 113, 22 129, 25 142" fill="none" stroke="url(#lumiSkinGrad-${uid})" stroke-width="18.5" stroke-linecap="round" />
                   <circle cx="23" cy="125" r="4.2" fill="#95d5ad" opacity="0.92" />
                   <circle cx="32" cy="114" r="3.6" fill="#95d5ad" opacity="0.92" />
                   <circle cx="28" cy="135" r="3.2" fill="#95d5ad" opacity="0.92" />
-                  <!-- Mano lilla-lavanda (#9d7dc7) a 4 dita -->
                   <ellipse cx="26" cy="145" rx="10.5" ry="8.5" fill="url(#lumiLavenderGrad-${uid})" stroke="#8363b0" stroke-width="1.2" />
                   <circle cx="17" cy="149" r="4" fill="#8363b0" />
                   <circle cx="23" cy="152" r="4.2" fill="#9d7dc7" />
@@ -1107,7 +1108,6 @@
                   <circle cx="34" cy="143" r="4.1" fill="#ab8cd4" />
                 </g>
 
-                <!-- Braccio destro (leggermente arretrato 3/4) + manina lilla-lavanda a 4 dita -->
                 <g>
                   <path d="M 115 104 C 130 112, 136 126, 134 139" fill="none" stroke="url(#lumiSkinGrad-${uid})" stroke-width="16.5" stroke-linecap="round" />
                   <circle cx="131" cy="122" r="4" fill="#95d5ad" opacity="0.92" />
@@ -1119,9 +1119,7 @@
                   <circle cx="125" cy="139" r="3.6" fill="#ab8cd4" />
                 </g>
 
-                <!-- Gambe corte a pois verde salvia + grandi piedoni piatti a 3 dita lilla-lavanda -->
                 <g>
-                  <!-- Gamba e piedone sinistro (3/4 frontale) -->
                   <rect x="50" y="143" width="21" height="19" rx="8.5" fill="#4db4c0" />
                   <circle cx="57" cy="151" r="3.6" fill="#95d5ad" opacity="0.92" />
                   <circle cx="66" cy="154" r="3" fill="#95d5ad" opacity="0.92" />
@@ -1130,7 +1128,6 @@
                   <ellipse cx="52" cy="173" rx="7.1" ry="5.8" fill="#9d7dc7" />
                   <ellipse cx="64" cy="173" rx="6.6" ry="5.8" fill="#8363b0" />
 
-                  <!-- Gamba e piedone destro -->
                   <rect x="90" y="143" width="20" height="18" rx="8.5" fill="#4db4c0" />
                   <circle cx="101" cy="151" r="3.5" fill="#95d5ad" opacity="0.92" />
                   <path d="M 87 167 C 88 157, 127 157, 128 167 C 128 175, 87 174, 87 167 Z" fill="url(#lumiLavenderGrad-${uid})" stroke="#8363b0" stroke-width="1.3" />
@@ -1139,26 +1136,19 @@
                   <ellipse cx="121" cy="169" rx="6.4" ry="5.5" fill="#8363b0" />
                 </g>
 
-                <!-- Corpo paffuto azzurro-turchese -->
                 <ellipse cx="83" cy="125" rx="39" ry="31.5" fill="url(#lumiSkinGrad-${uid})" stroke="#3293a0" stroke-width="1.3" />
                 <circle cx="49" cy="134" r="3.8" fill="#95d5ad" opacity="0.9" />
                 <circle cx="115" cy="134" r="3.6" fill="#95d5ad" opacity="0.9" />
 
-                <!-- Pancino ovale crema-giallino (#ece6b3) -->
                 <ellipse cx="86" cy="128" rx="23.5" ry="22.5" fill="#ece6b3" />
 
-                <!-- Gilet aperto verde prato (#63a654) con bordo verde chiaro (#7ec26c) e fascia inferiore azzurro-carta da zucchero (#5387b8) -->
                 <path d="M 48 100 C 44 113, 45 129, 56 135 L 64 127 C 59 118, 59 107, 62 99 Z" fill="url(#lumiVestGrad-${uid})" stroke="#7ec26c" stroke-width="2.3" stroke-linejoin="round" />
                 <path d="M 113 100 C 117 113, 116 129, 106 135 L 99 127 C 103 118, 103 107, 100 99 Z" fill="url(#lumiVestGrad-${uid})" stroke="#7ec26c" stroke-width="2.3" stroke-linejoin="round" />
-                <!-- Spallina sinistra azzurra -->
                 <path d="M 48 100 Q 54 97 58 103" fill="none" stroke="#5387b8" stroke-width="4.5" stroke-linecap="round" />
-                <!-- Piccolo distintivo a stella giallo-arancio bordato di blu sul lato destro del petto -->
                 <polygon points="109,113 111,117 115,117 112,120 113,124 109,122 105,124 106,120 103,117 107,117" fill="#fbbf24" stroke="#3b82f6" stroke-width="1.5" stroke-linejoin="round" />
 
-                <!-- Testa grande e tondeggiante (vista 3/4 rivolta verso destra) -->
                 <path d="M 40 73 C 40 43, 123 43, 123 73 C 125 95, 109 105, 83 105 C 55 105, 38 95, 40 73 Z" fill="url(#lumiSkinGrad-${uid})" stroke="#3293a0" stroke-width="1.3" />
 
-                <!-- Pois verde salvia chiaro (#95d5ad) sulla testa -->
                 <circle cx="82" cy="47" r="5" fill="#95d5ad" opacity="0.92" />
                 <circle cx="57" cy="53" r="4.3" fill="#95d5ad" opacity="0.92" />
                 <circle cx="107" cy="53" r="4.3" fill="#95d5ad" opacity="0.92" />
@@ -1167,20 +1157,16 @@
                 <circle cx="52" cy="92" r="4.6" fill="#95d5ad" opacity="0.92" />
                 <circle cx="111" cy="92" r="4.3" fill="#95d5ad" opacity="0.92" />
 
-                <!-- Sopracciglia morbide verde-acqua (#2b7b86) -->
                 <path d="M 58 57 Q 65 54 71 57" fill="none" stroke="#2b7b86" stroke-width="3.3" stroke-linecap="round" />
                 <path d="M 95 57 Q 101 54 107 57" fill="none" stroke="#2b7b86" stroke-width="3.3" stroke-linecap="round" />
 
-                <!-- Grandi occhi bianchi con iride lilla-violetto (#8d68c8) e pupilla scura -->
                 <g>
-                  <!-- Occhio sinistro -->
                   <circle cx="66" cy="70" r="11.5" fill="#ffffff" stroke="#3293a0" stroke-width="1.1" />
                   <circle cx="68" cy="70.5" r="7.2" fill="#8d68c8" />
                   <circle cx="68.5" cy="70.5" r="4.2" fill="#1e1638" />
                   <circle cx="65.5" cy="67.5" r="2.4" fill="#ffffff" />
                   <circle cx="70.5" cy="73" r="1.1" fill="#ffffff" />
 
-                  <!-- Occhio destro -->
                   <circle cx="100" cy="70" r="11" fill="#ffffff" stroke="#3293a0" stroke-width="1.1" />
                   <circle cx="98.5" cy="70.5" r="6.8" fill="#8d68c8" />
                   <circle cx="98" cy="70.5" r="4" fill="#1e1638" />
@@ -1188,19 +1174,15 @@
                   <circle cx="100.5" cy="73" r="1" fill="#ffffff" />
                 </g>
 
-                <!-- Guance rosa pesca (#e69ba4) -->
                 <ellipse cx="54" cy="82" rx="8.5" ry="5" fill="url(#lumiCheekGrad-${uid})" />
                 <ellipse cx="111" cy="82" rx="7.8" ry="4.8" fill="url(#lumiCheekGrad-${uid})" />
 
-                <!-- Sorriso aperto con 4 dentini bianchi e linguetta rosa (#dc7b8c) -->
                 <g>
                   <path d="M 67 83 Q 83 87 99 83 C 98 96, 68 96, 67 83 Z" fill="#4a1525" stroke="#3293a0" stroke-width="1.1" />
-                  <!-- 4 dentini bianchi superiori -->
                   <rect x="71.5" y="84" width="4.8" height="3.5" rx="1.4" fill="#ffffff" />
                   <rect x="77.5" y="84.5" width="5" height="3.6" rx="1.4" fill="#ffffff" />
                   <rect x="83.5" y="84.5" width="5" height="3.6" rx="1.4" fill="#ffffff" />
                   <rect x="89.5" y="84" width="4.8" height="3.5" rx="1.4" fill="#ffffff" />
-                  <!-- Linguetta rosa (#dc7b8c) -->
                   <ellipse cx="83" cy="91.5" rx="8.5" ry="3.3" fill="#dc7b8c" />
                 </g>
               </g>
@@ -1235,7 +1217,7 @@
     }
 
     /* =========================================================================
-       1. NAVIGAZIONE TRA LE SCHEDE
+1. NAVIGAZIONE TRA LE SCHEDE
     ========================================================================= */
     let currentActiveTab = 'home';
 
@@ -1250,7 +1232,6 @@
         targetPanel.classList.remove('hidden');
       }
 
-      // Aggiorna stile pulsanti navbar
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         const isTarget = btn.dataset.tab === tabId;
         const isSfide = btn.dataset.tab === 'sfide';
@@ -1272,7 +1253,6 @@
         }
       });
 
-      // Mostra pulsante "Torna alla Home" quando non siamo nella Home
       const backHomeBtn = document.getElementById('btn-back-home');
       if (backHomeBtn) {
         if (tabId === 'home') {
@@ -1292,7 +1272,7 @@
     });
 
     /* =========================================================================
-       2. SEZIONE 1: CONTATORE
+2. SEZIONE 1: CONTATORE
     ========================================================================= */
     let counterValue = 25;
 
@@ -1354,7 +1334,6 @@
       if (counterValue >= 10) activePlaces.push({ key: 'da', digit: da });
       activePlaces.push({ key: 'u', digit: u });
 
-      // Cards posizionali
       cardsContainer.innerHTML = activePlaces
         .map(({ key, digit }) => {
           const st = PLACE_STYLES[key];
@@ -1368,7 +1347,6 @@
         })
         .join('');
 
-      // Badges
       badgesContainer.innerHTML = activePlaces
         .map(({ key, digit }) => {
           const st = PLACE_STYLES[key];
@@ -1380,7 +1358,6 @@
         })
         .join('');
 
-      // Scomposizione additiva
       const parts = [];
       if (k > 0) parts.push(k * 1000);
       if (h > 0) parts.push(h * 100);
@@ -1392,7 +1369,6 @@
           ? `${counterValue} = ${parts.join(' + ')}`
           : `${counterValue} = ${counterValue} unità`;
 
-      // Mostra/nascondi pulsanti di controllo in base alle cifre attive (o al passo)
       const stepVal = Math.max(1, parseInt(document.getElementById('counter-step-input').value, 10) || 1);
       document.getElementById('ctrl-box-K').classList.toggle('hidden', counterValue < 1000 && stepVal < 1000);
       document.getElementById('ctrl-box-h').classList.toggle('hidden', counterValue < 100 && stepVal < 100);
@@ -1447,7 +1423,7 @@
     });
 
     /* =========================================================================
-       3. SEZIONE 2: PRECEDENTE E SUCCESSIVO
+3. SEZIONE 2: PRECEDENTE E SUCCESSIVO
     ========================================================================= */
     function updatePrecSucc() {
       let n = parseInt(document.getElementById('ps-input').value, 10);
@@ -1475,7 +1451,7 @@
     document.getElementById('ps-discover-btn').addEventListener('click', updatePrecSucc);
 
     /* =========================================================================
-       4. SEZIONE 3: LE DECINE
+4. SEZIONE 3: LE DECINE
     ========================================================================= */
     function updateDecine() {
       let n = parseInt(document.getElementById('dec-input').value, 10);
@@ -1503,7 +1479,7 @@
     document.getElementById('dec-discover-btn').addEventListener('click', updateDecine);
 
     /* =========================================================================
-       5. SEZIONE 4: TAPPA ALLA DECINA
+5. SEZIONE 4: TAPPA ALLA DECINA
     ========================================================================= */
     let tappaExerciseMode = false;
     let tappaCurrentData = null;
@@ -1638,7 +1614,7 @@
     document.getElementById('tappa-reveal-all-btn').addEventListener('click', () => renderTappa(false));
 
     /* =========================================================================
-       6. SEZIONE 5: SEQUENZE ("Costruisco le sequenze")
+6. SEZIONE 5: SEQUENZE ("Costruisco le sequenze")
     ========================================================================= */
     let seqNumbers = [];
     let seqHiddenIndices = new Set();
@@ -1727,7 +1703,6 @@
         })
         .join('');
 
-      // Eventi clic sulle tessere visibili per nasconderle
       container.querySelectorAll('.seq-tile').forEach((tile) => {
         tile.addEventListener('click', () => {
           const idx = parseInt(tile.dataset.idx, 10);
@@ -1736,7 +1711,6 @@
         });
       });
 
-      // Eventi per scoprire singola tessera
       container.querySelectorAll('.seq-unhide-mini').forEach((btn) => {
         btn.addEventListener('click', () => {
           const idx = parseInt(btn.dataset.idx, 10);
@@ -1748,17 +1722,51 @@
       const exActions = document.getElementById('seq-exercise-actions');
       exActions.classList.toggle('hidden', seqHiddenIndices.size === 0);
 
-      updateSequenceBanner();
+      updateSequenceRuleVisibility();
     }
 
-    function updateSequenceBanner() {
-      const step = parseInt(document.getElementById('seq-step').value, 10) || 2;
-      const dir = document.getElementById('seq-dir').value;
+    function updateSequenceRuleVisibility() {
+      const stepSelect = document.getElementById('seq-step');
+      const stepMasked = document.getElementById('seq-step-masked');
+      const dirSelect = document.getElementById('seq-dir');
+      const dirMasked = document.getElementById('seq-dir-masked');
+      const toggleBtn = document.getElementById('seq-toggle-rule-btn');
+      const toggleIcon = document.getElementById('seq-toggle-rule-icon');
+      const toggleLabel = document.getElementById('seq-toggle-rule-label');
       const banner = document.getElementById('seq-banner');
 
+      const step = parseInt(stepSelect.value, 10) || 2;
+      const dir = dirSelect.value;
+
+      toggleBtn.setAttribute('aria-pressed', String(seqRuleHidden));
+
       if (seqRuleHidden) {
+        // Maschera i selettori Regola e Direzione in modo che lo studente non veda la regola
+        stepSelect.classList.add('hidden');
+        stepMasked.classList.remove('hidden');
+        dirSelect.classList.add('hidden');
+        dirMasked.classList.remove('hidden');
+
+        toggleIcon.textContent = '👁️';
+        toggleLabel.textContent = 'MOSTRA REGOLA';
+        toggleBtn.classList.remove('bg-purple-600', 'hover:bg-purple-700');
+        toggleBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+
+        banner.className = 'rounded-xl bg-purple-50 border-l-4 border-purple-500 px-5 py-4 text-purple-950 font-semibold text-sm sm:text-base transition-all';
         banner.textContent = '🙈 Regola nascosta! Osserva i numeri visibili per scoprire di quanto aumenta o diminuisce la sequenza.';
       } else {
+        // Ripristina i selettori Regola e Direzione
+        stepSelect.classList.remove('hidden');
+        stepMasked.classList.add('hidden');
+        dirSelect.classList.remove('hidden');
+        dirMasked.classList.add('hidden');
+
+        toggleIcon.textContent = '🙈';
+        toggleLabel.textContent = 'NASCONDI REGOLA';
+        toggleBtn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+        toggleBtn.classList.add('bg-purple-600', 'hover:bg-purple-700');
+
+        banner.className = 'rounded-xl bg-[#eef8fe] border-l-4 border-[#0ea5e9] px-5 py-4 text-slate-800 font-medium text-sm sm:text-base transition-all';
         banner.textContent =
           dir === 'asc'
             ? `La regola è +${step}: ogni numero aumenta di ${step}.`
@@ -1774,8 +1782,12 @@
 
     document.getElementById('seq-toggle-rule-btn').addEventListener('click', () => {
       seqRuleHidden = !seqRuleHidden;
-      document.getElementById('seq-toggle-rule-label').textContent = seqRuleHidden ? 'MOSTRA REGOLA' : 'NASCONDI REGOLA';
-      updateSequenceBanner();
+      updateSequenceRuleVisibility();
+      if (seqRuleHidden) {
+        animateLumiHappy('Ho nascosto la regola! Riesci a indovinarla?');
+      } else {
+        animateLumiHappy('Ecco di nuovo la regola della sequenza!');
+      }
     });
 
     document.querySelectorAll('.seq-mode-btn').forEach((btn) => {
@@ -1820,7 +1832,7 @@
 
 
     /* =========================================================================
-       7. SEZIONE 6: SFIDE DA DETECTIVE (4 LIVELLI x 12 QUESITI RANDOMIZZATI)
+7. SEZIONE 6: SFIDE DA DETECTIVE (4 LIVELLI x 12 QUESITI RANDOMIZZATI)
     ========================================================================= */
     const LEVELS_META = [
       {
@@ -1857,7 +1869,6 @@
       }
     ];
 
-    // Stato progressi salvato in memoria / localStorage
     let sfideState = {
       unlockedLevel: 1,
       bestScores: { 1: 0, 2: 0, 3: 0, 4: 0 },
@@ -1933,8 +1944,8 @@
 
     function generatePathQuestions(cols, rows, stepsCount, withArrows = true) {
       const colLetters = 'ABCDEFGH'.slice(0, cols).split('');
-      let c = 0; // A = 0
-      let r = 1; // 1 = 1
+      let c = 0;
+      let r = 1;
       const movesText = [];
 
       for (let s = 0; s < stepsCount; s++) {
@@ -1944,7 +1955,6 @@
         if (r < rows) possible.push({ dc: 0, dr: 1, label: withArrows ? '⬇️ 1 passo in basso' : '1 passo in basso' });
         if (r > 1) possible.push({ dc: 0, dr: -1, label: withArrows ? '⬆️ 1 passo in alto' : '1 passo in alto' });
 
-        // Evita di tornare esattamente indietro rispetto all'ultima mossa se ci sono alternative
         const move = pickRandom(possible);
         c += move.dc;
         r += move.dr;
@@ -1985,9 +1995,6 @@
       return shuffleArray([...set]);
     }
 
-    /* -------------------------------------------------------------------------
-       HELPER VISIVI PER RETICOLI E BILANCIA EURO
-    ------------------------------------------------------------------------- */
     function renderGridVisual({ cols, rows, objectPos = null, objectEmoji = '🎒', startPos = null, hideCellLabels = true }) {
       const colLetters = 'ABCDEFGH'.slice(0, cols).split('');
       let html = `
@@ -2031,13 +2038,9 @@
       return html;
     }
 
-    /* -------------------------------------------------------------------------
-       GENERATORE LIVELLO 1: FACILE (numeri fino a 40, 12 quesiti)
-    ------------------------------------------------------------------------- */
     function generateLevel1Questions() {
       const qs = [];
 
-      // Q1: Valore posizionale entro 40
       {
         const da = randInt(1, 3);
         const u = randInt(1, 9);
@@ -2052,7 +2055,6 @@
         });
       }
 
-      // Q2: Precedente o successivo entro 40
       {
         const isPrev = Math.random() < 0.5;
         const n = isPrev ? pickRandom([20, 30, 40, randInt(12, 39)]) : pickRandom([19, 29, 39, randInt(11, 38)]);
@@ -2071,7 +2073,6 @@
         });
       }
 
-      // Q3: Sequenza semplice entro 40
       {
         const step = pickRandom([2, 5, 10]);
         const start = randInt(2, 15);
@@ -2092,7 +2093,6 @@
         });
       }
 
-      // Q4: Confronto (<, >, =) entro 40
       {
         const a = randInt(12, 39);
         let b = randInt(12, 39);
@@ -2114,7 +2114,6 @@
         });
       }
 
-      // Q5: Pari o dispari entro 40
       {
         const askEven = Math.random() < 0.5;
         const evens = shuffleArray([12, 14, 18, 22, 26, 30, 34, 38]);
@@ -2135,7 +2134,6 @@
         });
       }
 
-      // Q6: Decina successiva entro 40
       {
         const n = randInt(11, 38);
         const u = n % 10 === 0 ? 3 : n % 10;
@@ -2151,7 +2149,6 @@
         });
       }
 
-      // Q7: Addizione entro 40
       {
         const a = randInt(12, 24);
         const b = randInt(5, 40 - a);
@@ -2166,7 +2163,6 @@
         });
       }
 
-      // Q8: Reticolo semplice 4x4 entro Livello Facile
       {
         const cols = 4;
         const rows = 4;
@@ -2191,7 +2187,6 @@
         });
       }
 
-      // Q9: Sottrazione entro 40
       {
         const a = randInt(22, 40);
         const b = randInt(4, 15);
@@ -2206,7 +2201,6 @@
         });
       }
 
-      // Q10 (SPECIFICO RICHIESTA 2): Inverti le posizioni delle decine e delle u (numeri fino a 40)
       {
         const da = randInt(1, 3);
         let u = randInt(1, 9);
@@ -2227,7 +2221,6 @@
         });
       }
 
-      // Q11: Indovinello numerico entro 40
       {
         const n = randInt(15, 38);
         qs.push({
@@ -2240,7 +2233,6 @@
         });
       }
 
-      // Q12 (SPECIFICO RICHIESTA 2): Sequenza +2 o +3 con 5 numeri entro 40 di cui 2 mancanti
       {
         const step = pickRandom([2, 3]);
         const maxStart = 40 - 4 * step;
@@ -2261,13 +2253,9 @@
       return qs;
     }
 
-    /* -------------------------------------------------------------------------
-       GENERATORE LIVELLO 2: MEDIO (numeri da 30 fino a 70, 12 quesiti)
-    ------------------------------------------------------------------------- */
     function generateLevel2Questions() {
       const qs = [];
 
-      // Q1: Valore posizionale 30-70
       {
         const da = randInt(3, 6);
         const u = randInt(1, 9);
@@ -2282,7 +2270,6 @@
         });
       }
 
-      // Q2: Precedente e successivo 30-70
       {
         const dec = pickRandom([40, 50, 60, 70]);
         qs.push({
@@ -2295,7 +2282,6 @@
         });
       }
 
-      // Q3: Tappa alla decina 30-70
       {
         const base = pickRandom([37, 38, 46, 48, 57, 58]);
         const add = randInt(5, 9);
@@ -2310,7 +2296,6 @@
         });
       }
 
-      // Q4 (SPECIFICO RICHIESTA 3): Numeri maggiori di 40 e minori di 70
       {
         const validNum = randInt(41, 69);
         const invalids = shuffleArray([32, 38, 40, 70, 74, 81]).slice(0, 3);
@@ -2324,7 +2309,6 @@
         });
       }
 
-      // Q5 (SPECIFICO RICHIESTA 3): Due addizioni senza risultato -> individuare risultato PARI o DISPARI
       {
         const askEven = Math.random() < 0.5;
         let a1, b1, a2, b2;
@@ -2356,7 +2340,6 @@
         });
       }
 
-      // Q6: Decina precedente e successiva 30-70
       {
         const n = pickRandom([34, 43, 56, 62, 67]);
         const dPrev = Math.floor(n / 10) * 10;
@@ -2372,7 +2355,6 @@
         });
       }
 
-      // Q7: Sequenza 30-70
       {
         const step = pickRandom([3, 4, 5]);
         const start = randInt(31, 45);
@@ -2400,7 +2382,6 @@
         });
       }
 
-      // Q8 (SPECIFICO RICHIESTA 3): Indicare su quale casa si trova l'oggetto posizionato sul reticolo
       {
         const cols = 5;
         const rows = 5;
@@ -2425,7 +2406,6 @@
         });
       }
 
-      // Q9: Sottrazione 30-70
       {
         const a = randInt(52, 70);
         const b = randInt(12, 22);
@@ -2440,7 +2420,6 @@
         });
       }
 
-      // Q10 (SPECIFICO RICHIESTA 3): Invertire le posizioni delle unità con quelle delle decine (30-70)
       {
         const da = randInt(3, 6);
         let u = randInt(1, 9);
@@ -2459,7 +2438,6 @@
         });
       }
 
-      // Q11: Complemento a 70 o 60
       {
         const target = pickRandom([60, 70]);
         const part = randInt(32, target - 8);
@@ -2474,7 +2452,6 @@
         });
       }
 
-      // Q12 (SPECIFICO RICHIESTA 3): Bilancia con euro a confronto (max 10€ per parte, monete diverse + banconota da 5€ random)
       {
         const combos = [
           { items: [5, 2, 1], total: 8 },
@@ -2507,13 +2484,9 @@
       return qs;
     }
 
-    /* -------------------------------------------------------------------------
-       GENERATORE LIVELLO 3: DIFFICILE (numeri da 50 fino a 100, 12 quesiti)
-    ------------------------------------------------------------------------- */
     function generateLevel3Questions() {
       const qs = [];
 
-      // Q1: Numero tra 50 e 100
       {
         const n = randInt(54, 98);
         qs.push({
@@ -2526,7 +2499,6 @@
         });
       }
 
-      // Q2 (SPECIFICO RICHIESTA 4): Decine con simbolo "da" e unità senza simbolo e maggiori di 10 (es: 3da 22 -> 52)
       {
         const da = randInt(3, 7);
         const u = randInt(12, Math.min(29, 99 - da * 10));
@@ -2541,7 +2513,6 @@
         });
       }
 
-      // Q3 (SPECIFICO RICHIESTA 4): Tabellina del 5 in ordine decrescente (clic -> seconda riga in ordine di clic)
       {
         const maxMult = pickRandom([50, 60, 75, 100]);
         const count = 6;
@@ -2559,7 +2530,6 @@
         });
       }
 
-      // Q4 (SPECIFICO RICHIESTA 4): Confrontare due operazioni + e/o − (risultati 50-100)
       {
         const op1A = randInt(40, 65);
         const op1B = randInt(12, 30);
@@ -2585,11 +2555,8 @@
         });
       }
 
-      // Q5 (SPECIFICO RICHIESTA 4): Individuare il risultato PARI o DISPARI tra 3 operazioni
       {
         const askEven = Math.random() < 0.5;
-        const ops = [];
-        // 1 operazione con parità richiesta, 2 con parità opposta
         const targetParity = askEven ? 0 : 1;
         const otherParity = askEven ? 1 : 0;
 
@@ -2621,7 +2588,6 @@
         });
       }
 
-      // Q6 (SPECIFICO RICHIESTA 4): Numeri maggiori di 50 e minori di 100
       {
         const valid = randInt(51, 99);
         const invalids = shuffleArray([42, 49, 50, 100, 104, 115]).slice(0, 3);
@@ -2635,7 +2601,6 @@
         });
       }
 
-      // Q7 (SPECIFICO RICHIESTA 4): 4 numeri (tra 50 e 100), 2 pari e 2 dispari -> selezionare i 2 richiesti
       {
         const askEven = Math.random() < 0.5;
         const evens = shuffleArray([52, 58, 64, 72, 76, 84, 90, 96]).slice(0, 2);
@@ -2654,7 +2619,6 @@
         });
       }
 
-      // Q8 (SPECIFICO RICHIESTA 4): Percorso di 4 passi partendo da A1
       {
         const pathData = generatePathQuestions(5, 5, 4, false);
         qs.push({
@@ -2668,7 +2632,6 @@
         });
       }
 
-      // Q9 (SPECIFICO RICHIESTA 4): Riconoscere almeno 2 forme su 3 attraverso le indicazioni date
       {
         const shapesPool = [
           {
@@ -2708,7 +2671,6 @@
         });
       }
 
-      // Q10 (SPECIFICO RICHIESTA 4): Quali numeri sono maggiori di 71 e minori di 89 (5 numeri, solo 2 validi)
       {
         const validPool = shuffleArray([72, 74, 76, 79, 81, 83, 85, 87, 88]).slice(0, 2);
         const invalidPool = shuffleArray([65, 70, 71, 89, 90, 95]).slice(0, 3);
@@ -2724,7 +2686,6 @@
         });
       }
 
-      // Q11 (SPECIFICO RICHIESTA 4): Numeri e risultati più grandi (80–100)
       {
         const a = randInt(54, 68);
         const b = randInt(24, 99 - a);
@@ -2739,7 +2700,6 @@
         });
       }
 
-      // Q12 (SPECIFICO RICHIESTA 4): Addizioni e sottrazioni a confronto (50–100)
       {
         const a1 = randInt(45, 62);
         const b1 = randInt(18, 35);
@@ -2768,13 +2728,9 @@
       return qs;
     }
 
-    /* -------------------------------------------------------------------------
-       GENERATORE LIVELLO 4: AVANZATO (numeri da 70 fino a 200, 12 quesiti)
-    ------------------------------------------------------------------------- */
     function generateLevel4Questions() {
       const qs = [];
 
-      // Q1: Centinaia, decine e unità entro 200
       {
         const h = 1;
         const da = randInt(1, 9);
@@ -2790,7 +2746,6 @@
         });
       }
 
-      // Q2 (SPECIFICO RICHIESTA 5): Quantità posizionali in ordine sbagliato (esempio: da u h)
       {
         const h = 1;
         const da = randInt(1, 9);
@@ -2812,7 +2767,6 @@
         });
       }
 
-      // Q3 (SPECIFICO RICHIESTA 5): Sequenza di 6 numeri entro il 100 con 3 buchi (regole random: +3,-3, +5,-5, +7,-7, +10,-10)
       {
         const rule = pickRandom([3, -3, 5, -5, 7, -7, 10, -10]);
         let start;
@@ -2834,7 +2788,6 @@
         });
       }
 
-      // Q4 (SPECIFICO RICHIESTA 5): Confronto tra due operazioni + e/o − con numeri maggiori di 70
       {
         const a1 = randInt(75, 120);
         const b1 = randInt(71, 80);
@@ -2856,7 +2809,6 @@
         });
       }
 
-      // Q5 (SPECIFICO RICHIESTA 5): Individuare risultato PARI o DISPARI tra 4 operazioni (numeri > 70)
       {
         const askEven = Math.random() < 0.5;
         const targetParity = askEven ? 0 : 1;
@@ -2892,7 +2844,6 @@
         });
       }
 
-      // Q6 (SPECIFICO RICHIESTA 5): Sequenza di 6 numeri entro il 100 con 4 buchi (regole random: +6,-6, +7,-7, +10,-10, +15,-15)
       {
         const rule = pickRandom([6, -6, 7, -7, 10, -10, 15, -15]);
         let start;
@@ -2914,7 +2865,6 @@
         });
       }
 
-      // Q7 (SPECIFICO RICHIESTA 5): 4 numeri maggiori di 100, 2 pari e 2 dispari
       {
         const askEven = Math.random() < 0.5;
         const evens = shuffleArray([104, 118, 126, 134, 148, 162, 176, 190]).slice(0, 2);
@@ -2933,7 +2883,6 @@
         });
       }
 
-      // Q8 (SPECIFICO RICHIESTA 5): Percorso formato da 6 passi partendo da casa A1
       {
         const pathData = generatePathQuestions(6, 6, 6, false);
         qs.push({
@@ -2947,21 +2896,19 @@
         });
       }
 
-      // Q9 (SPECIFICO RICHIESTA 5): Sul tavolo ci sono quadrati e triangoli, se in tutto vedi N lati, quanti quadrati e quanti triangoli ci sono?
       {
         const validPairs = [
-          { q: 2, t: 1, sides: 11 }, // 8 + 3 = 11
-          { q: 1, t: 2, sides: 10 }, // 4 + 6 = 10
-          { q: 2, t: 2, sides: 14 }, // 8 + 6 = 14
-          { q: 3, t: 1, sides: 15 }, // 12 + 3 = 15
-          { q: 1, t: 3, sides: 13 }, // 4 + 9 = 13
-          { q: 3, t: 2, sides: 18 }, // 12 + 6 = 18
-          { q: 2, t: 3, sides: 17 }  // 8 + 9 = 17
+          { q: 2, t: 1, sides: 11 },
+          { q: 1, t: 2, sides: 10 },
+          { q: 2, t: 2, sides: 14 },
+          { q: 3, t: 1, sides: 15 },
+          { q: 1, t: 3, sides: 13 },
+          { q: 3, t: 2, sides: 18 },
+          { q: 2, t: 3, sides: 17 }
         ];
         const chosen = pickRandom(validPairs);
         const correctText = `${chosen.q} ${chosen.q === 1 ? 'quadrato' : 'quadrati'} e ${chosen.t} ${chosen.t === 1 ? 'triangolo' : 'triangoli'}`;
 
-        // Genera 3 distrattori con totale lati DIVERSO da chosen.sides
         const distractors = new Set();
         while (distractors.size < 3) {
           const dq = randInt(1, 4);
@@ -2981,7 +2928,6 @@
         });
       }
 
-      // Q10 (SPECIFICO RICHIESTA 5): Quali numeri sono maggiori di [X] e minori di [Y] (numeri > 100, 5 numeri di cui solo 2 rispettano entrambi i criteri)
       {
         const low = randInt(112, 135);
         const high = low + randInt(24, 38);
@@ -3008,7 +2954,6 @@
         });
       }
 
-      // Q11: Calcolo entro 200
       {
         const a = randInt(115, 148);
         const b = randInt(25, 199 - a);
@@ -3023,7 +2968,6 @@
         });
       }
 
-      // Q12 (SPECIFICO RICHIESTA 5): Addizioni e sottrazioni a confronto maggiore di 80 e minore di 150
       {
         let a1, b1, r1, a2, b2, r2;
         while (true) {
@@ -3216,9 +3160,6 @@
       const inter = document.getElementById('sfide-q-interactive');
       inter.innerHTML = '';
 
-      /* -----------------------------------------------------------------------
-         TIPO A: SCELTA MULTIPLA STANDARD (mcq)
-      ----------------------------------------------------------------------- */
       if (q.type === 'mcq') {
         const gridCols = q.options.length <= 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2';
         inter.innerHTML = `
@@ -3262,9 +3203,6 @@
         });
       }
 
-      /* -----------------------------------------------------------------------
-         TIPO B: SEQUENZA CON BUCHI DA COMPLETARE (seq-blanks)
-      ----------------------------------------------------------------------- */
       else if (q.type === 'seq-blanks') {
         const missSet = new Set(q.missingIndices);
         inter.innerHTML = `
@@ -3340,9 +3278,6 @@
         });
       }
 
-      /* -----------------------------------------------------------------------
-         TIPO C: SELEZIONE MULTIPLA (2 su 4 o 2 su 5) (multi-select)
-      ----------------------------------------------------------------------- */
       else if (q.type === 'multi-select') {
         const selected = new Set();
         inter.innerHTML = `
@@ -3420,9 +3355,6 @@
         });
       }
 
-      /* -----------------------------------------------------------------------
-         TIPO D: TABELLINA DEL 5 DECRESCENTE A CLIC SU DUE RIGHE (ordered-click)
-      ----------------------------------------------------------------------- */
       else if (q.type === 'ordered-click') {
         const chosenRow = [];
 
@@ -3534,9 +3466,6 @@
         renderOrderedRows();
       }
 
-      /* -----------------------------------------------------------------------
-         TIPO E: RICONOSCERE ALMENO 2 FORME SU 3 (shapes-match)
-      ----------------------------------------------------------------------- */
       else if (q.type === 'shapes-match') {
         inter.innerHTML = `
           <div class="space-y-3">
@@ -3651,7 +3580,6 @@
       }
     }
 
-    // Eventi pulsanti Arena Sfide
     document.getElementById('sfide-next-btn').addEventListener('click', () => {
       if (sfideState.currentIndex < sfideState.questions.length - 1) {
         sfideState.currentIndex++;
@@ -3681,7 +3609,7 @@
     });
 
     /* =========================================================================
-       8. INIZIALIZZAZIONE ALL'AVVIO
+8. INIZIALIZZAZIONE ALL'AVVIO
     ========================================================================= */
     window.switchTab = switchTab;
     window.startDetectiveLevel = startDetectiveLevel;
